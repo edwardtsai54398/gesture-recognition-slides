@@ -1,0 +1,191 @@
+/* 黑底 + #76B900 綠高亮主題 */
+:root {
+  --c-bg: #000000;
+  --c-surface: #0d0d0d;
+  --c-surface-2: #161616;
+  --c-border: #2a2a2a;
+  --c-text: #e8e8e8;
+  --c-muted: #8a8a8a;
+  --c-green: #76b900;
+  --c-green-soft: rgba(118, 185, 0, 0.14);
+  --c-warn: #ff6b4a;
+  --slidev-theme-primary: #76b900;
+}
+
+.slidev-layout {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
+  padding: 2.6rem 3.4rem 2.2rem;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+/* 每頁左上角的綠色細條 */
+.slidev-layout:not(.cover):not(.section)::before {
+  content: '';
+  position: absolute;
+  left: 3.4rem;
+  top: 1.6rem;
+  width: 2.2rem;
+  height: 4px;
+  background: var(--c-green);
+}
+
+.slidev-layout h1 {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 1.1rem;
+  letter-spacing: 0.01em;
+}
+.slidev-layout h1 + p { opacity: 1; }
+.slidev-layout h2 { color: #fff; font-size: 1.25rem; font-weight: 600; }
+.slidev-layout h3 { color: var(--c-green); font-size: 1.05rem; font-weight: 600; margin: 0.6rem 0 0.3rem; }
+
+.slidev-layout strong { color: var(--c-green); font-weight: 700; }
+.slidev-layout a { color: var(--c-green); border-bottom: 1px dashed var(--c-green); }
+
+.slidev-layout ul, .slidev-layout ol { margin-left: 1.1rem; }
+.slidev-layout li { margin: 0.25rem 0; }
+.slidev-layout ul > li::marker { color: var(--c-green); }
+.slidev-layout ol > li::marker { color: var(--c-green); font-weight: 700; }
+
+/* 行內程式碼 */
+.slidev-layout :not(pre) > code {
+  background: var(--c-surface-2);
+  color: #b6f04a;
+  padding: 0.1em 0.38em;
+  border-radius: 4px;
+  font-size: 0.88em;
+}
+
+/* 程式碼區塊 */
+.slidev-layout pre.shiki,
+.slidev-code-wrapper pre {
+  background: var(--c-surface) !important;
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-green);
+  border-radius: 6px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.slidev-code-wrapper { margin: 0.6rem 0; }
+.slidev-code .highlighted { background: var(--c-green-soft); }
+
+/* 表格 */
+.slidev-layout table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  margin: 0.6rem 0;
+}
+.slidev-layout th {
+  background: var(--c-surface-2);
+  color: var(--c-green);
+  text-align: left;
+  font-weight: 700;
+  border-bottom: 2px solid var(--c-green);
+  padding: 0.45rem 0.7rem;
+}
+.slidev-layout td {
+  border-bottom: 1px solid var(--c-border);
+  padding: 0.42rem 0.7rem;
+  vertical-align: top;
+}
+
+/* 引言區 */
+.slidev-layout blockquote {
+  border-left: 3px solid var(--c-green);
+  background: var(--c-green-soft);
+  padding: 0.5rem 0.9rem;
+  color: var(--c-text);
+  border-radius: 0 6px 6px 0;
+}
+
+/* 封面與章節頁 */
+.slidev-layout.cover,
+.slidev-layout.section {
+  background:
+    radial-gradient(ellipse at 85% 110%, rgba(118, 185, 0, 0.22), transparent 55%),
+    var(--c-bg);
+}
+.slidev-layout.cover h1 { font-size: 2.6rem; line-height: 1.25; }
+.slidev-layout.section h1 { font-size: 2.4rem; }
+.slidev-layout.section h1::after,
+.slidev-layout.cover h1::after {
+  content: '';
+  display: block;
+  width: 4rem;
+  height: 5px;
+  margin-top: 1rem;
+  background: var(--c-green);
+}
+
+/* 共用小元件 */
+.kicker { color: var(--c-green); font-size: 0.82rem; letter-spacing: 0.18em; font-weight: 700; }
+.muted { color: var(--c-muted); }
+.small { font-size: 0.8rem; }
+.foot { position: absolute; bottom: 1.1rem; left: 3.4rem; right: 3.4rem; color: var(--c-muted); font-size: 0.72rem; }
+.warn { color: var(--c-warn); font-weight: 700; }
+
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+}
+.card.hl { border-color: var(--c-green); box-shadow: 0 0 0 1px var(--c-green) inset; }
+.card.dim, .dim { opacity: 0.3; transition: opacity 0.3s; }
+
+/* 路線圖 */
+.route { display: flex; align-items: stretch; gap: 0.5rem; margin-top: 1rem; }
+.route .stop {
+  flex: 1;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-top: 3px solid var(--c-green);
+  border-radius: 6px;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.86rem;
+}
+.route .stop b { display: block; color: #fff; font-size: 0.95rem; }
+.route .stop.end { border-top-color: var(--c-muted); color: var(--c-muted); }
+.route .arrow { align-self: center; color: var(--c-green); font-weight: 700; }
+
+/* 步驟清單（Magic Move 頁左欄） */
+.steps { list-style: none; margin: 0 !important; padding: 0; counter-reset: s; }
+.steps li {
+  counter-increment: s;
+  padding: 0.55rem 0.7rem 0.55rem 2.4rem;
+  margin: 0.4rem 0;
+  border-radius: 6px;
+  position: relative;
+  opacity: 0.35;
+  transition: all 0.3s;
+  font-size: 0.92rem;
+}
+.steps li::before {
+  content: counter(s);
+  position: absolute;
+  left: 0.6rem;
+  top: 0.55rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  line-height: 1.3rem;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--c-border);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.steps li.on { opacity: 1; background: var(--c-green-soft); }
+.steps li.on::before { background: var(--c-green); color: #000; }
+
+/* 表格欄位強調 */
+.col-hl { outline: 2px solid var(--c-green); outline-offset: -2px; }
+
+.slidev-layout ol.steps { list-style: none; margin-left: 0 !important; padding-left: 0; }
+.slidev-layout ol.steps > li::marker { content: none; }
+.code-sm pre.shiki, .code-sm .slidev-code-wrapper pre { font-size: 0.6rem !important; line-height: 1.42 !important; }
