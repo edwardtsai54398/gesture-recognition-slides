@@ -1344,9 +1344,10 @@ if (result.landmarks.length) {
 </div>
 <div>
 
-<div v-click class="grid grid-cols-2 gap-3 mt-4">
-  <Placeholder label="QR：Model Maker 影片" h="6.5rem" />
-  <Placeholder label="QR：Colab 筆記本" h="6.5rem" />
+<div v-click class="mt-4 text-center">
+  <img src="/img/yt_qrcode.jpg" class="rounded mx-auto" style="height:9rem;object-fit:contain" />
+  <div class="text-sm mt-1"><a href="https://youtu.be/vODSFXEP-XY?si=_K06tELYi7YFifIP" target="_blank">Model Maker 教學影片</a></div>
+  <div class="text-sm mt-4"><a href="https://colab.research.google.com/drive/1m-N5M4VM5BGJ6AF6yRLCp9cyJIpgjU8b" target="_blank">Colab 筆記本 ↗</a></div>
 </div>
 </div>
 </div>
