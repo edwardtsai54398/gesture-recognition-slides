@@ -1154,7 +1154,7 @@ const isHeart = (lm) =>
   </g>
   <!-- neighbours -->
   <g v-click="1">
-    <circle cx="180" cy="135" r="68" fill="none" stroke="#76b900" stroke-dasharray="5 5"/>
+    <circle cx="180" cy="135" r="95" fill="none" stroke="#76b900" stroke-dasharray="5 5"/>
     <g stroke="#76b900" stroke-width="1.5" opacity="0.8">
       <line x1="180" y1="135" x2="160" y2="105"/><line x1="180" y1="135" x2="140" y2="75"/>
       <line x1="180" y1="135" x2="105" y2="95"/><line x1="180" y1="135" x2="250" y2="180"/>
@@ -1178,9 +1178,9 @@ const isHeart = (lm) =>
 <!--
 KNN 的意思是 K 個最近的鄰居。判斷一個新手勢時，找出跟它最像的 5 筆樣本，多數是什麼，就判定為什麼。比如說有一個手勢要判斷，KNN的做法是把現有樣本都拿出來，跟這個目標的數值比對，取前面K個數值最接近的樣本的多數類別。
 
-「最像」怎麼算？先假設每個手勢只用 2 個數字描述，就能畫在平面上。實心圓是愛心樣本，空心圓是 OK 手勢，三角形是其他手勢。星號是鏡頭前這隻手。
+「最像」怎麼算？先假設每個手勢只用 2 個數字描述，就能畫在平面上。實心圓是愛心樣本，空心圓是 OK 手勢，三角形是其他 手勢。星號是鏡頭前這隻手。🖱️那找到最相近的5個樣本就是這樣，其中愛心有3票，那我們就判斷這個手勢很易可能是愛心。
 
-實際上每個手勢不是 2 個數字，而是 63 個。🖱️為什麼是 63？每個關鍵點有 x、y、z 三個座標，21 個點就是 63 個數字。程式裡原本是 21 × 3 的二維陣列，我們把它攤平成長度 63 的一維陣列。攤平不會遺失任何資訊，只是方便逐個數字相減。
+當然實際上每個手勢不是 2 個數字組成，而是 63 個。🖱️為什麼是 63？每個關鍵點有 x、y、z 三個座標，21 個點就是 63 個數字。程式裡原本是 21 × 3 的二維陣列，我們把它攤平成長度 63 的一維陣列。攤平不會遺失任何資訊，只是方便逐個數字相減。
 
 那為什麼又說是 63 維？這裡的「維」不是陣列有幾層，而是「描述一個點需要幾個數字」。2 個數字是平面上的一個點，3 個數字是立體空間裡的一個點，63 個數字就是 63 維空間裡的一個點。每一筆樣本、鏡頭前的這隻手，都是這個空間裡的一個點。
 
@@ -1218,9 +1218,9 @@ KNN 的意思是 K 個最近的鄰居。判斷一個新手勢時，找出跟它�
 </div>
 
 <div class="grid grid-cols-3 gap-3 mt-4">
-  <Placeholder label="heart 樣本" file="sample-heart.png" h="6.5rem" />
-  <Placeholder label="ok 樣本" file="sample-ok.png" h="6.5rem" />
-  <Placeholder label="none 樣本" file="sample-none.png" h="6.5rem" />
+  <img src="/img/sample-heart.png" class="rounded" style="height:12.5rem;object-fit:contain" />
+  <img src="/img/sample-ok.png" class="rounded" style="height:12.5rem;object-fit:contain" />
+  <img src="/img/sample-none.png" class="rounded" style="height:12.5rem;object-fit:contain" />
 </div>
 
 <!--
@@ -1303,24 +1303,19 @@ function knn(samples, input, k = 5) {
 const result = recognizer.recognizeForVideo(video, now);
 if (result.landmarks.length) {
   let gesture = result.gestures[0][0].categoryName;          // 第一層：讚、YA
-  if (gesture === 'None') {                                   // 第三層：內建認不出來才交給 KNN
-    const custom = knn(samples, normalize(
+  if (gesture === 'None') {                                   // 第二層：內建認不出來才交給 KNN
+    const custom = knn(samples, normalize(                   // 21 個點數值進 KNN 前也要正規化
       result.landmarks[0], result.handedness[0][0].categoryName));
     if (custom.label !== 'none' && custom.score >= 0.8) gesture = custom.label;
   }
-  stabilizer.push(gesture);                                   // 第四段：連續幀判定
 }
 ```
 
-<div v-click class="grid grid-cols-2 gap-4">
-  <Placeholder label="鏡頭畫面：規則版（即時分數）" h="6rem" />
-  <Placeholder label="鏡頭畫面：KNN 版（即時分數）" h="6rem" />
-</div>
 
 <!--
-最後把分類器接回原本的管線。GestureRecognizer 除了輸出內建手勢，本來就會輸出 21 個關鍵點。所以讚、YA 和愛心共用同一個模型，不需要載入第二個。
+最後把分類器接回原本的管線。GestureRecognizer 除了輸出內建手勢，本來就會輸出 21 個關鍵點。所以讚、YA 共用同一個模型，不需要載入第二個。
 
-先看 GestureRecognizer 的結果：讚、YA 這些認得的手勢直接使用；只有它回傳 None，也就是認不出來時，才把 21 個關鍵點交給 KNN。KNN 的結果不是 none、分數也過門檻，就採用自訂手勢。之後接上第四段的連續幀判定，特效程式完全不用改。之後要加新手勢，只需要錄新的樣本，程式不用改。
+先看 GestureRecognizer 的結果：讚、YA 這些認得的手勢直接使用；只有它回傳 None，也就是認不出來時，才把 21 個關鍵點交給 KNN。KNN 的結果不是 none、分數也過門檻，就採用自訂手勢。之後要加新手勢，只需要錄新的樣本，程式不用改。
 
 （現場示範）用第 23 頁同樣的旋轉和側拍角度再試一次。KNN 版觸發了特效。
 
@@ -1333,64 +1328,87 @@ if (result.landmarks.length) {
 
 # 需要更多時
 
-<div class="grid grid-cols-[1.25fr_1fr] gap-6">
+<div class="grid grid-cols-[1.4fr_1fr] gap-6">
 <div>
 
-```mermaid {scale: 0.5}
-flowchart LR
-  A[現成手勢不夠用] --> B{規則寫得出來？}
-  B -- 是 --> R[前端規則]
-  B -- 否 --> C{手勢少、樣本少？}
-  C -- 是 --> K[KNN]
-  C -- 否 --> N["ANN（TensorFlow.js）"]
-  A -. 需要 App 共用模型檔 .-> M["Model Maker（.task，已停止維護）"]
-```
+- **KNN 的限制**
+  - 只認得見過的樣本，容易「寧可錯認、不會說不是」
+  - `none` 類別要刻意收集：和 `ok` 很像、但不是 `ok` 的手勢
+  - 沒有這些樣本，一個跑掉的 ok 手勢也會被判成 ok
+- **Model Maker**：幾行 Python 就能訓練，輸出 .task 可跨 Web、Android、iOS 共用
+  - 官方已停止維護，需要較舊的 Python 版本才能跑
+  - 附上教學影片（QR code）與我整理的 Colab 筆記本
+- **ANN**（TensorFlow.js）：類別與樣本變多時的選擇
+  - 需要一些機器學習、深度學習的基礎知識
 
 </div>
 <div>
-
-- 手勢類別、樣本變多 → **ANN**（TensorFlow.js）
-- Web 與 App 共用同一個模型檔 → **Model Maker**（.task，已停止維護）
-- 延伸資源：影片、Colab（中文註解版）
 
 <div v-click class="grid grid-cols-2 gap-3 mt-4">
   <Placeholder label="QR：Model Maker 影片" h="6.5rem" />
-  <Placeholder label="QR：中文註解版 Colab" h="6.5rem" />
+  <Placeholder label="QR：Colab 筆記本" h="6.5rem" />
 </div>
 </div>
+</div>
+ 
+<!--
+KNN 還是有缺點和限制。最重要的是 none 類別：樣本要收集一些和有名稱的手勢很像、但不是的動作，不然一個跑掉的 ok 手勢會被判成 ok。
+
+幫大家複習剛剛介紹過的另外兩種做法。第一種是 MediaPipe Model Maker，優勢是幾行 Python 就能訓練，輸出的 .task 檔 Web、Android、iOS 都能用。但官方已經停止維護，需要較舊的 Python 版本才能跑。這是我找到的教學影片（QR code），還有我自己整理的 Colab 筆記本（打開筆記本連結）。
+
+另一種是 ANN，但這就需要一些機器學習和深度學習相關的知識。
+-->
+
+---
+
+<div class="kicker">總結</div>
+
+# 回顧：模型是現成的，功夫在前端
+
+<div class="route">
+  <div class="stop"><span class="kicker">01</span><b>視覺辨識入門</b>影像進去，21 個座標出來</div>
+  <div class="arrow">→</div>
+  <div class="stop"><span class="kicker">02</span><b>前端實作</b><b>手勢特效渲染</b>推論迴圈、Web Worker、特效和影片畫同一張 Canvas</div>
+  <div class="arrow">→</div>
+  <div class="stop"><span class="kicker">03</span><b>訓練自己的手勢</b>KNN，資料多樣性決定準確度</div>
+</div>
+
+<div v-click class="card hl mt-6">
+
+**整段流程都在瀏覽器完成，影像不用送到伺服器**
+
 </div>
 
 <!--
-KNN 適合少量手勢。如果之後手勢類別或樣本變多，可以改用 TensorFlow.js 訓練神經網路，輸入一樣是這 63 個數字。如果需要 Web 和 App 共用同一個模型檔，Model Maker 是現成方案，但要留意它已停止維護。相關的影片和 Colab 放在這裡，有興趣可以回去看。
+最後快速回顧。第一段，MediaPipe 的 HandLandmarker 已經把「看懂一隻手」做完，我們拿到的就是 21 個座標。
+
+第二段是今天的重點：模型是現成的，但要讓它即時、穩定、好看，靠的是前端的功夫。推論迴圈只在新影格推論，超出時間預算就移到 Web Worker，特效和影片畫在同一張 Canvas，才會進到直播串流。
+
+第三段，內建手勢不夠用時，不用寫規則，收集有多樣性的樣本，用十行 JS 的 KNN 就能擴充。
+
+整件事不需要後端，也不需要機器學習團隊，一個前端工程師就能把它做出來。
 -->
 
 ---
 layout: center
-class: section
+class: text-center
 ---
 
-<div class="kicker">附錄：問答備用</div>
+# 謝謝大家 🙌
 
-# 影像怎麼傳到觀眾端？
+<div class="mt-2 text-lg muted">Thanks for listening</div>
 
-<div class="text-left mt-4">
-
-- **WebRTC**：瀏覽器內建的即時傳輸 API
-- 建立連線要解決三件事：找到對方（信令、SDP）、連得到對方（ICE、STUN、TURN）、傳得順暢（瀏覽器自動編碼）
-- 觀眾很多時：透過 SFU 或 CDN 發送
-
+<div class="mt-8 text-sm muted">
+歡迎提問
 </div>
 
+
 <!--
-WebRTC 是瀏覽器內建的即時傳輸功能。兩個瀏覽器先透過信令伺服器交換 SDP 和 ICE 候選，連上之後影像就直接在兩端之間傳輸。點對點只適合少量觀眾，實際的直播平台會經過媒體伺服器發送。
+以上就是今天的分享，謝謝大家。
 
-**問答重點**
+簡報、範例程式、Model Maker 教學影片和 Colab 筆記本都放在這頁的 QR code，有興趣可以掃回去試試看。
 
-| 可能的問題 | 回答要點 |
-| --- | --- |
-| 延遲大概多少？ | 同區網點對點通常在數百毫秒以內，比 HLS 直播的數秒低 |
-| 為什麼不用 WebSocket 傳影像？ | WebSocket 走 TCP，掉封包會等待重傳；WebRTC 寧可掉一幀也不等待，並內建編碼與畫質調整 |
-| 公司網路連不上怎麼辦？ | 需要 TURN 伺服器中繼 |
-| 觀眾很多怎麼辦？ | 透過 SFU 或 CDN 發送 |
-| 和 OBS 推流有什麼不同？ | OBS 常用 RTMP 推送到平台；WebRTC 可以直接在瀏覽器內完成 |
--->
+接下來開放提問。
+--> 
+
+---
